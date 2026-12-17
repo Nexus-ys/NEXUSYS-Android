@@ -25,18 +25,20 @@ header{text-align:center;padding:25px 0}
 }
 h3{font-size:13px;letter-spacing:2px;color:#c9a5ed}
 label{font-size:12px;color:#a99ab9}
-input{
+input,select,textarea{
  width:100%;padding:15px;margin:10px 0;
  background:#0d0a14;border:1px solid #59436d;
  border-radius:9px;color:white;font-size:16px;
- outline:none
+ outline:none;font-family:Arial,sans-serif
 }
+textarea{min-height:85px;resize:vertical}
 button{
  width:100%;padding:15px;border:0;border-radius:9px;
  background:#6735a0;color:white;font-weight:bold;
  font-size:14px;margin-top:10px
 }
 button:active{opacity:.7}
+button:disabled{opacity:.5}
 .secondary{background:#292033;border:1px solid #59436d}
 .item{
  background:#211a2c;border-radius:9px;
@@ -45,6 +47,7 @@ button:active{opacity:.7}
 }
 .small{font-size:11px;color:#a99ab9}
 footer{text-align:center;color:#786887;font-size:10px;margin-top:35px}
+.hidden{display:none!important}
 </style>
 </head>
 <body>
@@ -52,89 +55,296 @@ footer{text-align:center;color:#786887;font-size:10px;margin-top:35px}
 <header>
  <div class="logo">NEXUSYS</div>
  <div class="sub">OLYMPUS CONTROL SYSTEM</div>
- <div class="status">● SYSTEM ONLINE</div>
+ <div class="status" id="systemStatus">● SYSTEM OFFLINE</div>
 </header>
+
+<section class="panel" id="loginPanel">
+ <h3>00 / ADMINISTRATOR ACCESS</h3>
+ <label for="email">CORREO ADMINISTRADOR</label>
+ <input id="email" type="email"
+ value="luzmicaela752@gmail.com" autocomplete="username">
+ <label for="password">CONTRASEÑA</label>
+ <input id="password" type="password"
+ placeholder="Tu contraseña" autocomplete="current-password">
+ <button id="loginButton" onclick="login()">INICIAR SESIÓN</button>
+ <p class="small" id="loginMessage">Acceso privado de administrador.</p>
+</section>
+
+<main id="app" class="hidden">
 
 <section class="panel">
  <h3>01 / ACCOUNT MANAGEMENT</h3>
  <label for="number">NÚMERO DE TELÉFONO</label>
  <input id="number" type="tel" placeholder="+595XXXXXXXXX">
- <button onclick="register()">REGISTRAR CUENTA</button>
-<p class="small">
-Registro de denuncias para revisión y seguimiento.
-</p>
+ <label for="reportType">TIPO DE REGISTRO</label>
+ <select id="reportType">
+  <option value="Registro documentado">Registro documentado</option>
+  <option value="Seguimiento">Seguimiento</option>
+  <option value="Otro">Otro</option>
+ </select>
+ <label for="description">DESCRIPCIÓN / DOCUMENTACIÓN</label>
+ <textarea id="description"
+ placeholder="Detalles y documentación del caso..."></textarea>
+ <button id="registerButton" onclick="register()">REGISTRAR CUENTA</button>
+ <p class="small">Registro documental para revisión y seguimiento. No genera denuncias automáticas ni suspensiones.</p>
 </section>
 
 <section class="panel">
  <h3>02 / CASE MANAGEMENT</h3>
  <label>ESTADO DEL SISTEMA</label>
- <div class="item" id="status">Esperando registro...</div>
+ <div class="item" id="status">Cargando registros...</div>
  <div id="records"></div>
 </section>
 
 <section class="panel">
  <h3>03 / SECURITY CENTER</h3>
  <div class="item">● Registro de actividad</div>
- <div class="item">● Control de denuncias</div>
+ <div class="item">● Control de registros</div>
  <div class="item">● Seguimiento de casos</div>
  <button class="secondary" onclick="clearRecords()">LIMPIAR REGISTROS</button>
+ <button class="secondary" onclick="logout()">CERRAR SESIÓN</button>
 </section>
+</main>
 
 <footer>
 NEXUSYS © 2026 · OLYMPUS INTERFACE<br>
 INDEPENDENT MANAGEMENT SYSTEM
 </footer>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
+const SUPABASE_URL="https://emfswathetruodcskibj.supabase.co";
+const SUPABASE_KEY="sb_publishable_ASqpgLZZCVaNxobA8-7poA_RW0Wq3-p";
+const ADMIN_ID="ccff61ec-b371-49cd-9b7e-5d5565c149fe";
+
+const db=window.supabase.createClient(
+ SUPABASE_URL,SUPABASE_KEY
+);
+
 let records=[];
 
-function register(){
- const input=document.getElementById("number");
- const number=input.value.trim();
+const $=id=>document.getElementById(id);
 
- if(!/^\+?[0-9]{7,15}$/.test(number)){
-  alert("Introducí un número válido con código de país.");
-  return;
- }
-
- records.unshift({
-  number:number,
-  date:new Date().toLocaleString(),
-  status:"Pendiente de revisión"
- });
-
- document.getElementById("status").textContent=
- "Cuenta registrada correctamente.";
-
- render();
- input.value="";
-}
-
-function render(){
- document.getElementById("records").innerHTML=
- records.map(r=>`
- <div class="item">
- <strong>${escapeHTML(r.number)}</strong><br>
- <span class="small">${escapeHTML(r.date)}</span><br>
- <span style="color:#d5b4ff">${r.status}</span>
- </div>`).join("");
+function message(id,text){
+ $(id).textContent=text;
 }
 
 function escapeHTML(s){
- return s.replace(/[&<>"']/g,c=>({
+ return String(s??"").replace(/[&<>"']/g,c=>({
  '&':'&amp;','<':'&lt;','>':'&gt;',
  '"':'&quot;',"'":'&#39;'
  })[c]);
 }
 
-function clearRecords(){
- if(confirm("¿Eliminar todos los registros?")){
-  records=[];
-  render();
-  document.getElementById("status").textContent=
-  "Esperando registro...";
+async function login(){
+ const email=$("email").value.trim();
+ const password=$("password").value;
+ const button=$("loginButton");
+
+ if(!email||!password){
+  message("loginMessage","Completá correo y contraseña.");
+  return;
  }
+
+ button.disabled=true;
+ message("loginMessage","Verificando acceso...");
+
+ const {data,error}=await db.auth.signInWithPassword({
+  email,password
+ });
+
+ button.disabled=false;
+
+ if(error){
+  message("loginMessage","Error de acceso: "+error.message);
+  return;
+ }
+
+ if(data.user.id!==ADMIN_ID){
+  await db.auth.signOut();
+  message("loginMessage","Acceso no autorizado.");
+  return;
+ }
+
+ $("password").value="";
+ await checkSession();
 }
+
+async function checkSession(){
+ const {data,error}=await db.auth.getSession();
+
+ if(error||!data.session){
+  $("loginPanel").classList.remove("hidden");
+  $("app").classList.add("hidden");
+  $("systemStatus").textContent="● SYSTEM OFFLINE";
+  return;
+ }
+
+ if(data.session.user.id!==ADMIN_ID){
+  await db.auth.signOut();
+  return;
+ }
+
+ $("loginPanel").classList.add("hidden");
+ $("app").classList.remove("hidden");
+ $("systemStatus").textContent="● SYSTEM ONLINE · ADMIN";
+ await loadRecords();
+}
+
+async function logout(){
+ await db.auth.signOut();
+ records=[];
+ $("records").innerHTML="";
+ $("app").classList.add("hidden");
+ $("loginPanel").classList.remove("hidden");
+ $("systemStatus").textContent="● SYSTEM OFFLINE";
+ message("loginMessage","Sesión cerrada correctamente.");
+}
+
+async function loadRecords(){
+ message("status","Consultando base de datos...");
+
+ const {data,error}=await db
+  .from("reports")
+  .select("*")
+  .order("created_at",{ascending:false});
+
+ if(error){
+  message("status","Error al cargar: "+error.message);
+  return;
+ }
+
+ records=data||[];
+ render();
+
+ message("status",records.length+
+  " registro(s) almacenado(s) en Supabase.");
+}
+
+async function register(){
+ const number=$("number").value.trim();
+ const type=$("reportType").value;
+ const description=$("description").value.trim();
+ const {data:{user}}=await db.auth.getUser();
+
+ if(!user||user.id!==ADMIN_ID){
+  alert("Sesión no autorizada.");
+  return;
+ }
+
+ if(!/^\+?[0-9]{7,15}$/.test(number)){
+  alert(Introduce un número válido con código de país.");
+  return;
+ }
+
+ if(!description){
+  alert("Agrega una descripción del registro.");
+  return;
+ }
+
+ const button=$("registerButton");
+ button.disabled=true;
+
+ const {error}=await db.from("reports").insert({
+  phone_number:number,
+  report_type:type,
+  description:description,
+  status:"Pendiente de revisión",
+  reporter_id:user.id
+ });
+
+ button.disabled=false;
+
+ if(error){
+  alert("No se pudo guardar: "+error.message);
+  return;
+ }
+
+ $("number").value="";
+ $("description").value="";
+ message("status","Registro guardado correctamente.");
+ await loadRecords();
+}
+
+async function updateStatus(id,value){
+ const {error}=await db
+  .from("reports")
+  .update({
+   status:value,
+   updated_at:new Date().toISOString()
+  })
+  .eq("id",id);
+
+ if(error){
+  alert("No se pudo actualizar: "+error.message);
+  await loadRecords();
+  return;
+ }
+
+ await loadRecords();
+}
+
+function render(){
+ $("records").innerHTML=records.map(r=>`
+  <div class="item">
+   <strong>${escapeHTML(r.phone_number)}</strong><br>
+   <span class="small">${escapeHTML(
+    r.created_at?new Date(r.created_at).toLocaleString():""
+   )}</span><br>
+   <span class="small">${escapeHTML(r.report_type)}</span><br>
+   <span>${escapeHTML(r.description)}</span><br>
+   <label>ESTADO DEL REGISTRO</label>
+   <select data-record-id="${escapeHTML(r.id)}">
+    ${["Pendiente de revisión","En seguimiento","Documentado","Cerrado"].map(s=>
+     `<option value="${s}" ${r.status===s?"selected":""}>${s}</option>`
+    ).join("")}
+   </select>
+  </div>
+ `).join("");
+
+ $("records").querySelectorAll("select[data-record-id]")
+ .forEach(select=>{
+  select.addEventListener("change",()=>{
+   updateStatus(select.dataset.recordId,select.value);
+  });
+ });
+}
+
+async function clearRecords(){
+ if(!confirm("¿Eliminar permanentemente todos los registros?"))return;
+
+ const {data,error:readError}=await db
+  .from("reports").select("id");
+
+ if(readError){
+  alert("No se pudieron consultar los registros.");
+  return;
+ }
+
+ for(const record of (data||[])){
+  const {error}=await db.from("reports")
+   .delete().eq("id",record.id);
+
+  if(error){
+   alert("Error al eliminar: "+error.message);
+   await loadRecords();
+   return;
+  }
+ }
+
+ await loadRecords();
+ message("status","Registros eliminados.");
+}
+
+db.auth.onAuthStateChange((event,session)=>{
+ if(event==="SIGNED_OUT"){
+  $("app").classList.add("hidden");
+  $("loginPanel").classList.remove("hidden");
+  $("systemStatus").textContent="● SYSTEM OFFLINE";
+ }
+});
+
+checkSession();
 </script>
 </body>
 </html>
