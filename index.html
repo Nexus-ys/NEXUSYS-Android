@@ -1,0 +1,139 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#100b1c">
+<title>NEXUSYS | Olympus</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#0c0914;color:#eee;
+ font-family:Arial,sans-serif;padding:24px 17px;
+ background-image:radial-gradient(ellipse at top,#38204f 0%,#0c0914 65%);
+ min-height:100vh
+}
+header{text-align:center;padding:25px 0}
+.logo{font-size:34px;font-weight:900;letter-spacing:6px;color:#d7b8ff}
+.sub{font-size:10px;letter-spacing:4px;color:#9b83b5;margin-top:9px}
+.status{color:#a6e6bd;font-size:11px;margin-top:20px}
+.panel{
+ background:#171220;border:1px solid #49365b;
+ border-radius:15px;padding:20px;margin:17px 0;
+ box-shadow:0 8px 30px #0005
+}
+h3{font-size:13px;letter-spacing:2px;color:#c9a5ed}
+label{font-size:12px;color:#a99ab9}
+input{
+ width:100%;padding:15px;margin:10px 0;
+ background:#0d0a14;border:1px solid #59436d;
+ border-radius:9px;color:white;font-size:16px;
+ outline:none
+}
+button{
+ width:100%;padding:15px;border:0;border-radius:9px;
+ background:#6735a0;color:white;font-weight:bold;
+ font-size:14px;margin-top:10px
+}
+button:active{opacity:.7}
+.secondary{background:#292033;border:1px solid #59436d}
+.item{
+ background:#211a2c;border-radius:9px;
+ padding:13px;margin-top:10px;font-size:13px;
+ overflow-wrap:anywhere
+}
+.small{font-size:11px;color:#a99ab9}
+footer{text-align:center;color:#786887;font-size:10px;margin-top:35px}
+</style>
+</head>
+<body>
+
+<header>
+ <div class="logo">NEXUSYS</div>
+ <div class="sub">OLYMPUS CONTROL SYSTEM</div>
+ <div class="status">● SYSTEM ONLINE</div>
+</header>
+
+<section class="panel">
+ <h3>01 / ACCOUNT MANAGEMENT</h3>
+ <label for="number">NÚMERO DE TELÉFONO</label>
+ <input id="number" type="tel" placeholder="+595XXXXXXXXX">
+ <button onclick="register()">REGISTRAR CUENTA</button>
+ <p class="small">Los números se registran para seguimiento.
+ Se realizan suspensiones automáticas.</p>
+</section>
+
+<section class="panel">
+ <h3>02 / CASE MANAGEMENT</h3>
+ <label>ESTADO DEL SISTEMA</label>
+ <div class="item" id="status">Esperando registro...</div>
+ <div id="records"></div>
+</section>
+
+<section class="panel">
+ <h3>03 / SECURITY CENTER</h3>
+ <div class="item">● Registro de actividad</div>
+ <div class="item">● Control de denuncias</div>
+ <div class="item">● Seguimiento de casos</div>
+ <button class="secondary" onclick="clearRecords()">LIMPIAR REGISTROS</button>
+</section>
+
+<footer>
+NEXUSYS © 2026 · OLYMPUS INTERFACE<br>
+INDEPENDENT MANAGEMENT SYSTEM
+</footer>
+
+<script>
+let records=[];
+
+function register(){
+ const input=document.getElementById("number");
+ const number=input.value.trim();
+
+ if(!/^\+?[0-9]{7,15}$/.test(number)){
+  alert("Introducí un número válido con código de país.");
+  return;
+ }
+
+ records.unshift({
+  number:number,
+  date:new Date().toLocaleString(),
+  status:"Pendiente de revisión"
+ });
+
+ document.getElementById("status").textContent=
+ "Cuenta registrada correctamente.";
+
+ render();
+ input.value="";
+}
+
+function render(){
+ document.getElementById("records").innerHTML=
+ records.map(r=>`
+ <div class="item">
+ <strong>${escapeHTML(r.number)}</strong><br>
+ <span class="small">${escapeHTML(r.date)}</span><br>
+ <span style="color:#d5b4ff">${r.status}</span>
+ </div>`).join("");
+}
+
+function escapeHTML(s){
+ return s.replace(/[&<>"']/g,c=>({
+ '&':'&amp;','<':'&lt;','>':'&gt;',
+ '"':'&quot;',"'":'&#39;'
+ })[c]);
+}
+
+function clearRecords(){
+ if(confirm("¿Eliminar todos los registros?")){
+  records=[];
+  render();
+  document.getElementById("status").textContent=
+  "Esperando registro...";
+ }
+}
+</script>
+</body>
+</html>
