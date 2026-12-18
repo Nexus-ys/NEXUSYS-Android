@@ -548,5 +548,43 @@ async function loadWhatsAppHistory(){
 
 checkSession();
 </script>
+
+<section class="card" id="ghostProtocol">
+  <h2>GHOST PROTOCOL</h2>
+  <p>DIGITAL INTELLIGENCE DIVISION</p>
+
+  <hr>
+
+  <h3>PHONE NUMBER ANALYSIS</h3>
+
+  <input
+    type="tel"
+    id="ghostNumber"
+    placeholder="+595XXXXXXXXX"
+  >
+
+  <button onclick="analyzeGhostNumber()">
+    ANALYZE NUMBER
+  </button>
+
+  <div id="ghostResult">
+    SYSTEM READY...
+  </div>
+
+  <hr>
+
+  <h3>INVESTIGATION NOTES</h3>
+
+  <textarea
+    id="ghostNotes"
+    placeholder="Registrar evidencias y observaciones..."
+  ></textarea>
+
+  <button onclick="saveGhostNotes()">
+    SAVE NOTES
+  </button>
+
+  <div id="ghostStatus"></div>
+</section>
 </body>
 </html>
