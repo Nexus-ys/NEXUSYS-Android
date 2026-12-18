@@ -53,13 +53,13 @@ footer{text-align:center;color:#786887;font-size:10px;margin-top:35px}
 
 <header>
  <div class="logo">NEXUSYS</div>
- <div class="sub">OLYMPUS CONTROL SYSTEM</div>
- <div class="status" id="systemStatus">● SYSTEM OFFLINE</div>
+ <div class="sub">NEXUS CONTROL SYSTEM</div>
+ <div class="status" id="systemStatus">● NEXUS OFFLINE</div>
 </header>
 
 <section class="panel" id="loginPanel">
  <h3>00 / ADMINISTRATOR ACCESS</h3>
- <label for="email">CORREO ADMINISTRADOR</label>
+ <label for="email">CORREO DEL ADMINISTRADOR</label>
  <input id="email" type="email"
  value="luzmicaela752@gmail.com" autocomplete="username">
  <label for="password">CONTRASEÑA</label>
@@ -75,7 +75,7 @@ footer{text-align:center;color:#786887;font-size:10px;margin-top:35px}
 <main id="app" class="hidden">
 
 <section class="panel">
- <h3>01 / ACCOUNT MANAGEMENT</h3>
+ <h3>ACCOUNT MANAGEMENT</h3>
  <label for="number">NÚMERO DE TELÉFONO</label>
  <input id="number" type="tel" placeholder="+595XXXXXXXXX">
  <label for="reportType">TIPO DE REGISTRO</label>
@@ -84,22 +84,19 @@ footer{text-align:center;color:#786887;font-size:10px;margin-top:35px}
   <option value="Seguimiento">Seguimiento</option>
   <option value="Otro">Otro</option>
  </select>
- <label for="description">DESCRIPCIÓN / DOCUMENTACIÓN</label>
- <textarea id="description"
- placeholder="Detalles y documentación del caso..."></textarea>
  <button id="registerButton" onclick="register()">REGISTRAR CUENTA</button>
- <p class="small">Registro documental para revisión y seguimiento. No genera denuncias automáticas ni suspensiones.</p>
+ <p class="small">Registro documental para revisión y seguimiento del idiota. </p>
 </section>
 
 <section class="panel">
- <h3>02 / CASE MANAGEMENT</h3>
+ <h3>CASE MANAGEMENT</h3>
  <label>ESTADO DEL SISTEMA</label>
  <div class="item" id="status">Cargando registros...</div>
  <div id="records"></div>
 </section>
 
 <section class="panel">
- <h3>03 / SECURITY CENTER</h3>
+ <h3>SECURITY CENTER</h3>
  <div class="item">● Registro de actividad</div>
  <div class="item">● Control de registros</div>
  <div class="item">● Seguimiento de casos</div>
@@ -144,7 +141,7 @@ async function login(){
  const button=$("loginButton");
 
  if(!email||!password){
-  message("loginMessage","Completá correo y contraseña.");
+  message("loginMessage","Completa correo y contraseña.");
   return;
  }
 
@@ -164,7 +161,7 @@ async function login(){
 
  if(data.user.id!==ADMIN_ID){
   await db.auth.signOut();
-  message("loginMessage","Acceso no autorizado.");
+  message("loginMessage","Acceso no autorizado,largate idiota.");
   return;
  }
 
@@ -178,7 +175,7 @@ async function checkSession(){
  if(error||!data.session){
   $("loginPanel").classList.remove("hidden");
   $("app").classList.add("hidden");
-  $("systemStatus").textContent="● SYSTEM OFFLINE";
+  $("systemStatus").textContent="● NEXUS OFFLINE";
   return;
  }
 
@@ -189,7 +186,7 @@ async function checkSession(){
 
  $("loginPanel").classList.add("hidden");
  $("app").classList.remove("hidden");
- $("systemStatus").textContent="● SYSTEM ONLINE · ADMIN";
+ $("systemStatus").textContent="● NEXUS ONLINE · ADMIN";
  await loadRecords();
 }
 
@@ -199,7 +196,7 @@ async function logout(){
  $("records").innerHTML="";
  $("app").classList.add("hidden");
  $("loginPanel").classList.remove("hidden");
- $("systemStatus").textContent="● SYSTEM OFFLINE";
+ $("systemStatus").textContent="● NEXUS OFFLINE";
  message("loginMessage","Sesión cerrada correctamente.");
 }
 
@@ -342,7 +339,7 @@ async function recoverPassword(){
   const email=document.getElementById("email").value.trim();
 
   if(!email){
-    message("loginMessage","Ingresá tu correo administrador.");
+    message("loginMessage","Ingresa tu correo administrador.");
     return;
   }
 
@@ -361,7 +358,7 @@ db.auth.onAuthStateChange((event,session)=>{
  if(event==="SIGNED_OUT"){
   $("app").classList.add("hidden");
   $("loginPanel").classList.remove("hidden");
-  $("systemStatus").textContent="● SYSTEM OFFLINE";
+  $("systemStatus").textContent="● NEXUS OFFLINE";
  }
 });
 
