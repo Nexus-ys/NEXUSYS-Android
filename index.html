@@ -468,6 +468,7 @@ async function reportWhatsApp(){
     message("whatsappMessage","Error: "+error.message);
   }else{
     message("whatsappMessage","Número guardado. Estás a un paso de dejar sin número a éste/a idiota.");
+window.location.href = "https://wa.me/" + number.replace(/\D/g, "");
   }
 }
 checkSession();
