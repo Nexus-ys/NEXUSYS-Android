@@ -457,44 +457,11 @@ if(event==="SIGNED_OUT"){
 }
 })
 
-async function reportWhatsApp(){
-  const number = $("whatsappNumber").value.trim();
-
-  if(!/^\+[1-9]\d{7,14}$/.test(number)){
-    message("whatsappMessage","Ingresá un número válido con código de país.");
-    return;
-  }
-
-  try {
-    const {data:{user}} = await db.auth.getUser();
-
-    if(!user || user.id !== ADMIN_ID){
-      message("whatsappMessage","Acceso no autorizado.");
-      return;
-    }
-
-    const {error} = await db
-      .from("whatsapp_reports")
-      .insert({
-        phone_number: number,
-        status: "Pendiente"
-      });
-
-    if(error){
-      message("whatsappMessage","Error: " + error.message);
-      return;
-    }
-
-    message("whatsappMessage","Número guardado correctamente.");
-    window.location.href = "https://wa.me/" + number.replace(/\D/g, "");
-
-  } catch(error) {
-    message("whatsappMessage","Error: " + error.message);
-  }
-}
-
 async function loadWhatsAppHistory(){
   const container = $("whatsappHistory");
+  const filter = $("whatsappStatusFilter");
+  const selectedStatus = filter ? filter.value : "Todos";
+
   container.textContent = "Cargando historial...";
 
   try {
@@ -508,14 +475,20 @@ async function loadWhatsAppHistory(){
       return;
     }
 
-    if(!data || data.length === 0){
-      container.textContent = "No hay reportes todavía.";
+    let reports = data || [];
+
+    if(selectedStatus !== "Todos"){
+      reports = reports.filter(report => report.status === selectedStatus);
+    }
+
+    if(reports.length === 0){
+      container.textContent = "No hay reportes para este estado.";
       return;
     }
 
     container.replaceChildren();
 
-    data.forEach(report => {
+    reports.forEach(report => {
       const item = document.createElement("div");
       item.className = "item";
 
@@ -535,6 +508,7 @@ async function loadWhatsAppHistory(){
   } catch(error) {
     container.textContent = "Error: " + error.message;
   }
+}
 }
 
 checkSession();
