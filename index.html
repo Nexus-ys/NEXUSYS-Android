@@ -411,22 +411,18 @@ async function setNewPassword(){
 
 
 db.auth.onAuthStateChange((event,session)=>{
-  if(event==="PASSWORD_RECOVERY"){
-    $("loginPanel").classList.add("hidden");
-    $("passwordResetPanel").classList.remove("hidden");
-  }
+ if(event==="PASSWORD_RECOVERY"){
+  isPasswordRecovery = true;
+  $("app").classList.add("hidden");
+  $("loginPanel").classList.add("hidden");
+  $("passwordResetPanel").classList.remove("hidden");
+}
 
- if(event==="SIGNED_OUT"){
-  if(isPasswordRecovery){
-    $("app").classList.add("hidden");
-    $("loginPanel").classList.add("hidden");
-    $("passwordResetPanel").classList.remove("hidden");
-    return;
-  }
+if(event==="SIGNED_OUT"){
   $("app").classList.add("hidden");
   $("loginPanel").classList.remove("hidden");
-  $("systemStatus").textContent="● NEXUS OFFLINE";
- }
+  $("systemStatus").textContent=" ● NEXUS OFFLINE";
+}
 });
 
 checkSession();
