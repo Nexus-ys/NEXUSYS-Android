@@ -151,7 +151,7 @@ const db=window.supabase.createClient(
 );
 
 let records=[];
-
+let isPasswordRecovery = false;
 const $=id=>document.getElementById(id);
 
 function message(id,text){
