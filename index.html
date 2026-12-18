@@ -460,67 +460,76 @@ async function reportWhatsApp(){
     return;
   }
 
-  const {data:{user}} = await db.auth.getUser();
+  try {
+    const {data:{user}} = await db.auth.getUser();
 
-  if(!user || user.id !== ADMIN_ID){
-    message("whatsappMessage","Acceso no autorizado, largate imbécil.");
-    return;
-  }
+    if(!user || user.id !== ADMIN_ID){
+      message("whatsappMessage","Acceso no autorizado.");
+      return;
+    }
 
-  const {error} = await db
-    .from("whatsapp_reports")
-    .insert({
-      phone_number: number,
-      status: "Pendiente"
-    });
+    const {error} = await db
+      .from("whatsapp_reports")
+      .insert({
+        phone_number: number,
+        status: "Pendiente"
+      });
 
-  if(error){
-    message("whatsappMessage","Error: " + error.message);
-  }else{
+    if(error){
+      message("whatsappMessage","Error: " + error.message);
+      return;
+    }
+
     message("whatsappMessage","Número guardado correctamente.");
     window.location.href = "https://wa.me/" + number.replace(/\D/g, "");
+
+  } catch(error) {
+    message("whatsappMessage","Error: " + error.message);
   }
 }
 
 async function loadWhatsAppHistory(){
-  const container = document.getElementById("whatsappHistory");
-
+  const container = $("whatsappHistory");
   container.textContent = "Cargando historial...";
 
-  const {data, error} = await db
-    .from("whatsapp_reports")
-    .select("*")
-    .order("created_at", {ascending: false});
+  try {
+    const {data, error} = await db
+      .from("whatsapp_reports")
+      .select("*")
+      .order("created_at", {ascending: false});
 
-  if(error){
-    container.textContent = "Error al cargar historial: " + error.message;
-    return;
+    if(error){
+      container.textContent = "Error: " + error.message;
+      return;
+    }
+
+    if(!data || data.length === 0){
+      container.textContent = "No hay reportes todavía.";
+      return;
+    }
+
+    container.replaceChildren();
+
+    data.forEach(report => {
+      const item = document.createElement("div");
+      item.className = "item";
+
+      const phone = document.createElement("strong");
+      phone.textContent = report.phone_number;
+
+      const status = document.createElement("p");
+      status.textContent = "Estado: " + report.status;
+
+      const date = document.createElement("p");
+      date.textContent = "Fecha: " + (report.created_at || "Sin fecha");
+
+      item.append(phone, status, date);
+      container.appendChild(item);
+    });
+
+  } catch(error) {
+    container.textContent = "Error: " + error.message;
   }
-
-  if(!data || data.length === 0){
-    container.textContent = "No hay reportes todavía.";
-    return;
-  }
-
-  container.replaceChildren();
-
-  data.forEach(report => {
-    const item = document.createElement("div");
-    item.style.padding = "10px";
-    item.style.borderBottom = "1px solid #555";
-
-    const phone = document.createElement("strong");
-    phone.textContent = report.phone_number;
-
-    const status = document.createElement("p");
-    status.textContent = "Estado: " + report.status;
-
-    const date = document.createElement("p");
-    date.textContent = "Fecha: " + (report.created_at || "Sin fecha");
-
-    item.append(phone, status, date);
-    container.appendChild(item);
-  });
 }
 
 checkSession();
