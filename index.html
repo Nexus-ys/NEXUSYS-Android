@@ -417,6 +417,12 @@ db.auth.onAuthStateChange((event,session)=>{
   }
 
  if(event==="SIGNED_OUT"){
+  if(isPasswordRecovery){
+    $("app").classList.add("hidden");
+    $("loginPanel").classList.add("hidden");
+    $("passwordResetPanel").classList.remove("hidden");
+    return;
+  }
   $("app").classList.add("hidden");
   $("loginPanel").classList.remove("hidden");
   $("systemStatus").textContent="● NEXUS OFFLINE";
