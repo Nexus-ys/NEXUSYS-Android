@@ -411,6 +411,11 @@ async function setNewPassword(){
 
 
 db.auth.onAuthStateChange((event,session)=>{
+  if(event==="PASSWORD_RECOVERY"){
+    $("loginPanel").classList.add("hidden");
+    $("passwordResetPanel").classList.remove("hidden");
+  }
+
  if(event==="SIGNED_OUT"){
   $("app").classList.add("hidden");
   $("loginPanel").classList.remove("hidden");
