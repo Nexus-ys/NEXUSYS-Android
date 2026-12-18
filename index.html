@@ -545,7 +545,63 @@ async function loadWhatsAppHistory(){
     container.textContent = "Error: " + error.message;
   }
 }
+function analyzeGhostNumber(){
+  const input = document.getElementById("ghostNumber");
+  const result = document.getElementById("ghostResult");
+  const number = input.value.trim();
 
+  if(!/^\+[1-9]\d{7,14}$/.test(number)){
+    result.textContent = "ERROR: Número inválido. Usá formato internacional.";
+    return;
+  }
+
+  let country = "País no identificado";
+
+  if(number.startsWith("+595")) country = "Paraguay";
+  else if(number.startsWith("+54")) country = "Argentina";
+  else if(number.startsWith("+55")) country = "Brasil";
+  else if(number.startsWith("+56")) country = "Chile";
+  else if(number.startsWith("+57")) country = "Colombia";
+  else if(number.startsWith("+598")) country = "Uruguay";
+  else if(number.startsWith("+1")) country = "Estados Unidos / Canadá";
+  else if(number.startsWith("+34")) country = "España";
+
+  result.textContent =
+    "ANALYSIS COMPLETE\n" +
+    "Número: " + number + "\n" +
+    "País estimado: " + country + "\n" +
+    "Estado: Formato válido\n" +
+    "Reputación: No verificada";
+}
+
+function saveGhostNotes(){
+  const number = document.getElementById("ghostNumber").value.trim();
+  const notes = document.getElementById("ghostNotes").value.trim();
+  const status = document.getElementById("ghostStatus");
+
+  if(!number || !notes){
+    status.textContent = "Ingresá un número y una nota.";
+    return;
+  }
+
+  try {
+    const key = "ghost_notes_" + number;
+    const previous = JSON.parse(localStorage.getItem(key) || "[]");
+
+    previous.push({
+      note: notes,
+      date: new Date().toISOString()
+    });
+
+    localStorage.setItem(key, JSON.stringify(previous));
+
+    status.textContent = "NOTES SAVED SUCCESSFULLY.";
+    document.getElementById("ghostNotes").value = "";
+
+  } catch(error) {
+    status.textContent = "ERROR: " + error.message;
+  }
+}
 checkSession();
 </script>
 
