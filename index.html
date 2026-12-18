@@ -545,7 +545,9 @@ async function loadWhatsAppHistory(){
     container.textContent = "Error: " + error.message;
   }
 }
-function analyzeGhostNumber(){
+
+
+async function analyzeGhostNumber(){
   const input = document.getElementById("ghostNumber");
   const result = document.getElementById("ghostResult");
   const number = input.value.trim();
@@ -555,52 +557,43 @@ function analyzeGhostNumber(){
     return;
   }
 
-  let country = "País no identificado";
-
-  if(number.startsWith("+595")) country = "Paraguay";
-  else if(number.startsWith("+54")) country = "Argentina";
-  else if(number.startsWith("+55")) country = "Brasil";
-  else if(number.startsWith("+56")) country = "Chile";
-  else if(number.startsWith("+57")) country = "Colombia";
-  else if(number.startsWith("+598")) country = "Uruguay";
-  else if(number.startsWith("+1")) country = "Estados Unidos / Canadá";
-  else if(number.startsWith("+34")) country = "España";
-
-  result.textContent =
-    "ANALYSIS COMPLETE\n" +
-    "Número: " + number + "\n" +
-    "País estimado: " + country + "\n" +
-    "Estado: Formato válido\n" +
-    "Reputación: No verificada";
-}
-
-  const number = document.getElementById("ghostNumber").value.trim();
-  const notes = document.getElementById("ghostNotes").value.trim();
-  const status = document.getElementById("ghostStatus");
-
-  if(!number || !notes){
-    status.textContent = "Ingresá un número y una nota.";
-    return;
-  }
+  result.textContent = "GHOST PROTOCOL: Consultando inteligencia digital...";
 
   try {
-    const key = "ghost_notes_" + number;
-    const previous = JSON.parse(localStorage.getItem(key) || "[]");
+    const { data, error } = await db.functions.invoke(
+      "ghost-intelligence",
+      {
+        body: { phone: number }
+      }
+    );
 
-    previous.push({
-      note: notes,
-      date: new Date().toISOString()
-    });
+    if(error){
+      throw error;
+    }
 
-    localStorage.setItem(key, JSON.stringify(previous));
+    if(!data || data.error){
+      throw new Error(data?.error || "Respuesta inválida.");
+    }
 
-    status.textContent = "NOTES SAVED SUCCESSFULLY.";
-    document.getElementById("ghostNotes").value = "";
+    result.textContent =
+      "GHOST INTELLIGENCE REPORT\n" +
+      "Número: " + (data.phone || number) + "\n" +
+      "País: " + (data.country || "No disponible") + "\n" +
+      "Código de país: " + (data.countryCode || "No disponible") + "\n" +
+      "Operadora: " + (data.carrier || "No disponible") + "\n" +
+      "Tipo de línea: " + (data.lineType || "No disponible") + "\n" +
+      "Formato internacional: " + (data.internationalFormat || "No disponible") + "\n" +
+      "Formato local: " + (data.localFormat || "No disponible") + "\n" +
+      "Validez: " + (data.valid === true ? "VÁLIDO" : data.valid === false ? "INVÁLIDO" : "NO DETERMINADA");
 
   } catch(error) {
-    status.textContent = "ERROR: " + error.message;
+    console.error("GHOST PROTOCOL ERROR:", error);
+    result.textContent =
+      "ERROR DE INTELIGENCIA DIGITAL\n" +
+      (error.message || "No se pudo completar la consulta.");
   }
 }
+
 checkSession();
 </script>
 
