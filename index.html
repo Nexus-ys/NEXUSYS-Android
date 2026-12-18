@@ -442,7 +442,34 @@ if(event==="SIGNED_OUT"){
   $("systemStatus").textContent=" ● NEXUS OFFLINE";
 }
 });
+async function reportWhatsApp(){
+  const number = $("whatsappNumber").value.trim();
 
+  if(!/^\+[1-9]\d{7,14}$/.test(number)){
+    message("whatsappMessage","Ingresá un número válido con código de país.");
+    return;
+  }
+
+  const {data:{user}} = await db.auth.getUser();
+
+  if(!user || user.id !== ADMIN_ID){
+    message("whatsappMessage","Acceso no autorizado.");
+    return;
+  }
+
+  const {error} = await db
+    .from("whatsapp_reports")
+    .insert({
+      phone_number: number,
+      status: "Pendiente"
+    });
+
+  if(error){
+    message("whatsappMessage","Error: "+error.message);
+  }else{
+    message("whatsappMessage","Número guardado. Estás a un paso de dejar sin número a éste/a idiota.");
+  }
+}
 checkSession();
 </script>
 </body>
