@@ -451,7 +451,37 @@ if(event==="SIGNED_OUT"){
   $("systemStatus").textContent=" ● NEXUS OFFLINE";
 }
 });
-async function reportWhatsApp(){
+async function reportWhatsApp()
+async function loadWhatsAppHistory(){
+loadWhatsAppHistory();
+  const container = document.getElementById("whatsappHistory");
+
+  container.innerHTML = "Cargando historial...";
+
+  const { data, error } = await db
+    .from("whatsapp_reports")
+    .select("*")
+    .order("created_at", { ascending: false });
+
+  if(error){
+    container.innerHTML = "Error al cargar historial: " + error.message;
+    return;
+  }
+
+  if(!data || data.length === 0){
+    container.innerHTML = "No hay reportes todavía.";
+    return;
+  }
+
+  container.innerHTML = data.map(report => `
+    <div style="padding:10px;border-bottom:1px solid #555;">
+      <strong>${report.phone_number}</strong><br>
+      Estado: ${report.status}<br>
+      Fecha: ${report.created_at || "Sin fecha"}
+    </div>
+  `).join("");
+}
+{
   const number = $("whatsappNumber").value.trim();
 
   if(!/^\+[1-9]\d{7,14}$/.test(number)){
