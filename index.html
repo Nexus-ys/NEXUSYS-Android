@@ -72,6 +72,36 @@ footer{text-align:center;color:#786887;font-size:10px;margin-top:35px}
  <p class="small" id="loginMessage">Acceso privado de administrador.</p>
 </section>
 
+<section id="passwordResetPanel" class="hidden">
+
+  <h2>NUEVA CONTRASEÑA</h2>
+
+  <p>Establecé una nueva contraseña para tu cuenta de NEXUSYS.</p>
+
+  <label for="newPassword">NUEVA CONTRASEÑA</label>
+  <input
+    id="newPassword"
+    type="password"
+    placeholder="Ingresá tu nueva contraseña"
+    autocomplete="new-password"
+  >
+
+  <label for="confirmNewPassword">CONFIRMAR CONTRASEÑA</label>
+  <input
+    id="confirmNewPassword"
+    type="password"
+    placeholder="Repetí tu nueva contraseña"
+    autocomplete="new-password"
+  >
+
+  <button type="button" onclick="setNewPassword()">
+    ACTUALIZAR CONTRASEÑA
+  </button>
+
+  <p class="small" id="passwordMessage"></p>
+
+</section>
+
 <main id="app" class="hidden">
 
 <section class="panel">
