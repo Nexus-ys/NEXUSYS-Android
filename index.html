@@ -457,61 +457,6 @@ if(event==="SIGNED_OUT"){
 }
 })
 
-async function loadWhatsAppHistory(){
-  const container = $("whatsappHistory");
-  const filter = $("whatsappStatusFilter");
-  const selectedStatus = filter ? filter.value : "Todos";
-
-  container.textContent = "Cargando historial...";
-
-  try {
-    const {data, error} = await db
-      .from("whatsapp_reports")
-      .select("*")
-      .order("created_at", {ascending: false});
-
-    if(error){
-      container.textContent = "Error: " + error.message;
-      return;
-    }
-
-    let reports = data || [];
-
-    if(selectedStatus !== "Todos"){
-      reports = reports.filter(report => report.status === selectedStatus);
-    }
-
-    if(reports.length === 0){
-      container.textContent = "No hay reportes para este estado.";
-      return;
-    }
-
-    container.replaceChildren();
-
-    reports.forEach(report => {
-      const item = document.createElement("div");
-      item.className = "item";
-
-      const phone = document.createElement("strong");
-      phone.textContent = report.phone_number;
-
-      const status = document.createElement("p");
-      status.textContent = "Estado: " + report.status;
-
-      const date = document.createElement("p");
-      date.textContent = "Fecha: " + (report.created_at || "Sin fecha");
-
-      item.append(phone, status, date);
-      container.appendChild(item);
-    });
-
-  } catch(error) {
-    container.textContent = "Error: " + error.message;
-  }
-}
-}
-
-checkSession();
 
 </script>
 </body>
