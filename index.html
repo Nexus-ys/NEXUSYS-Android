@@ -338,6 +338,25 @@ async function clearRecords(){
  message("status","Registros eliminados.");
 }
 
+async function recoverPassword(){
+  const email=document.getElementById("email").value.trim();
+
+  if(!email){
+    message("loginMessage","Ingresá tu correo administrador.");
+    return;
+  }
+
+  const {error}=await db.auth.resetPasswordForEmail(email,{
+    redirectTo:"https://nexus-ys.github.io/NEXUSYS-Android/"
+  });
+
+  if(error){
+    message("loginMessage","Error: "+error.message);
+  }else{
+    message("loginMessage","Correo enviado. Revisa tu Gmail.");
+  }
+}
+
 db.auth.onAuthStateChange((event,session)=>{
  if(event==="SIGNED_OUT"){
   $("app").classList.add("hidden");
